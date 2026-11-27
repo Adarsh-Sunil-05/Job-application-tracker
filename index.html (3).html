@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Job Application Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f5fb;--card:#fff;--ink:#17203a;--muted:#6b7794;--line:#e4e9f3;--brand:#3d5afe;--brand-soft:#e8ecff;
+--applied:#6b7a99;--assessment:#f59f00;--interviewing:#3d5afe;--offer:#12b886;--rejected:#f03e3e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 130px}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.hdr h1{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
+.hdr p{color:var(--muted);font-size:.88rem}
+.hero{background:var(--brand);color:#fff;border-radius:24px;padding:20px;margin-bottom:14px}
+.hero .big{font-size:3.2rem;font-weight:800;line-height:1;letter-spacing:-.04em}
+.hero .lbl{opacity:.85;margin:4px 0 16px}
+.pipe{display:flex;height:12px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.25);gap:2px}
+.pipe i{display:block;background:var(--c);min-width:0}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px;text-align:center}
+.legend b{display:block;font-size:1.15rem}
+.legend span{font-size:.68rem;opacity:.85}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(23,32,58,.06)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:18px 4px 10px}
+.sec h2{font-size:1.05rem;font-weight:800}
+.sec button{color:var(--brand);font-weight:700;font-size:.88rem}
+.next{display:flex;gap:14px;align-items:center;background:#fff7e0}
+.next .d{background:var(--assessment);color:#fff;border-radius:14px;padding:8px 12px;text-align:center;min-width:58px;line-height:1.15}
+.next .d b{display:block;font-size:1.5rem}
+.next .d span{font-size:.72rem;font-weight:700}
+.muted{color:var(--muted)}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:#fff;background:var(--c);flex:none}
+.grow{flex:1;min-width:0}
+.grow h3{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grow p{color:var(--muted);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{font-size:.74rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff);border-radius:99px;padding:3px 10px;white-space:nowrap;flex:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.tag{font-size:.76rem;background:var(--bg);border-radius:8px;padding:3px 8px;color:var(--muted)}
+.tag.hot{background:#fff1cc;color:#a86a00;font-weight:700}
+.dots{display:flex;gap:4px;margin-left:auto}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--offer)}
+.search{display:flex;gap:8px;margin-bottom:10px}
+input,select,textarea{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:11px 13px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:0}
+.search input{flex:1}.search select{width:auto;max-width:44%}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px}
+.chips button{flex:none;padding:7px 14px;border-radius:99px;background:var(--card);font-weight:700;font-size:.84rem;color:var(--muted);border:1.5px solid var(--line)}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:36px 12px}
+.empty b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr auto 1fr;align-items:center}
+nav .t{display:grid;justify-items:center;gap:2px;font-size:.72rem;font-weight:700;color:var(--muted);padding:4px}
+nav .t svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .t.on{color:var(--brand)}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;margin:-26px 8px 0;box-shadow:0 6px 16px rgba(61,90,254,.4)}
+.fab svg{width:26px;height:26px;stroke:#fff;stroke-width:2.5;fill:none;stroke-linecap:round}
+nav .sp{visibility:hidden}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:92%;margin:auto auto 0;border-radius:26px 26px 0 0}
+dialog::backdrop{background:rgba(23,32,58,.45)}
+.sheet{padding:8px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+.grab{width:40px;height:5px;background:var(--line);border-radius:9px;margin:4px auto 14px}
+.sheet h2{font-size:1.25rem;font-weight:800;margin-bottom:12px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:4px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.full{grid-column:1/-1}
+textarea{min-height:100px;resize:vertical}
+.hint{font-weight:400;font-size:.76rem}
+.btn{padding:13px;border-radius:14px;font-weight:700;text-align:center;background:var(--bg)}
+.btn.p{background:var(--brand);color:#fff}
+.btn.d{color:var(--rejected);background:#ffecec}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.fa{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;margin:14px 0;font-size:.9rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500;word-break:break-word}
+.kv a,.sheet a{color:var(--brand)}
+pre{white-space:pre-wrap;word-break:break-word;font:inherit;background:var(--bg);border-radius:14px;padding:12px;max-height:240px;overflow:auto;margin:6px 0 12px}
+h3.s{font-size:.82rem;color:var(--muted)}
+[hidden]{display:none!important}
+.hdr .btn{padding:8px 16px;font-size:.84rem;background:var(--card);box-shadow:0 1px 2px rgba(23,32,58,.08)}
+textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;min-height:90px}
+.msg{font-size:.85rem;font-weight:700;margin:10px 0 0;min-height:1.2em}
+@media (max-width:440px){form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div>
+  <button class="t" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+  <button class="t" data-tab="apps"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/></svg>Applications</button>
+  <button class="fab" id="add" aria-label="Add application"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="t" data-tab="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Assessments</button>
+</div></nav>
+
+<dialog id="formDlg"><div class="sheet"><div class="grab"></div><h2 id="ft">Add application</h2>
+<form id="f" method="dialog">
+  <label>Company<input id="company" required></label>
+  <label>Role<input id="role" required></label>
+  <label>Applied on<input id="applied" type="datetime-local"></label>
+  <label>Applied via<select id="mode"></select></label>
+  <label class="full" id="otherWrap" hidden>Other mode<input id="modeOther" placeholder="e.g. Career fair, Cold email"></label>
+  <label>Status<select id="status"></select></label>
+  <label>Online assessment<input id="oa" type="datetime-local"></label>
+  <label>Total rounds<input id="rounds" type="number" min="0" max="20"></label>
+  <label>Rounds cleared<input id="done" type="number" min="0" max="20"></label>
+  <label class="full">Resume submitted<input id="resume" placeholder="e.g. Resume_SDE_v3.pdf"></label>
+  <label class="full">Pick a file to fill the name<input id="resumeFile" type="file" accept=".pdf,.doc,.docx"><span class="hint">Only the file name is saved, not the file.</span></label>
+  <label class="full">Resume link<input id="resumeLink" type="url" placeholder="https://"></label>
+  <label class="full">Job posting link<input id="jdLink" type="url" placeholder="https://"></label>
+  <label class="full">Job description<textarea id="jd" placeholder="Paste the JD here"></textarea></label>
+  <label class="full">Notes<textarea id="notes" placeholder="Recruiter, salary, prep notes, feedback"></textarea></label>
+  <div class="fa"><button type="button" class="btn" id="cancel">Cancel</button><button class="btn p" type="submit">Save application</button></div>
+</form></div></dialog>
+
+<dialog id="bkDlg"><div class="sheet"><div class="grab"></div><h2>Backup and restore</h2>
+<h3 class="s">Back up</h3>
+<p class="muted" style="margin:4px 0 10px">Keep a copy of your applications, or move them to another phone or laptop.</p>
+<div class="acts" style="margin-top:0"><button class="btn p" id="dl" hidden>Download backup</button><button class="btn" id="cp">Copy backup text</button></div>
+<h3 class="s" style="margin-top:20px">Restore</h3>
+<p class="muted" style="margin:4px 0 10px">Choose a backup file, or paste the backup text. Matching applications are updated and new ones are added. Nothing is deleted.</p>
+<input id="impFile" type="file" accept=".json,.txt,application/json,text/plain">
+<textarea id="impTxt" class="mono" placeholder="Paste backup text here" style="margin-top:8px"></textarea>
+<button class="btn p" id="imp" style="width:100%;margin-top:10px">Restore applications</button>
+<p class="msg" id="bkMsg" role="status"></p>
+<button class="btn" style="width:100%;margin-top:6px" id="bkClose">Close</button></div></dialog>
+
+<dialog id="detDlg"><div class="sheet" id="det"></div></dialog>
+
+<script>
+const KEY="jobtracker:v1";
+const ST=[["Applied","--applied"],["Assessment","--assessment"],["Interviewing","--interviewing"],["Offer","--offer"],["Rejected","--rejected"]];
+const MODES=["College placement","LinkedIn","Indeed","Naukri","Company website","Referral","Other"];
+const F=["company","role","applied","mode","modeOther","status","oa","rounds","done","resume","resumeLink","jdLink","jd","notes"];
+let apps=[],editing=null,tab="home",fs="",fm="",q="";
+try{apps=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){apps=[]}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(apps))}catch(e){}};
+const fmt=v=>{const d=v&&new Date(v);return d&&!isNaN(d)?d.toLocaleString(undefined,{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):""};
+const fmtY=v=>{const d=v&&new Date(v);return d&&!isNaN(d)?d.toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):""};
+const url=u=>/^https?:\/\//i.test(u||"")?u:"";
+const cv=s=>(ST.find(x=>x[0]===s)||ST[0])[1];
+const mode=a=>a.mode==="Other"&&a.modeOther?a.modeOther:a.mode;
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return `hsl(${h} 55% 48%)`};
+const byApplied=(a,b)=>(b.applied||"").localeCompare(a.applied||"");
+
+$("status").innerHTML=ST.map(s=>`<option>${s[0]}</option>`).join("");
+$("mode").innerHTML=MODES.map(m=>`<option>${m}</option>`).join("");
+
+function card(a){
+  const t=a.oa?new Date(a.oa).getTime():0,hot=t>Date.now()&&t-Date.now()<7*864e5;
+  const n=+a.rounds||0,d=+a.done||0;
+  return `<button class="card row" style="display:block;--c:var(${cv(a.status)})" data-id="${a.id}">
+<div class="row"><div class="av" style="--c:${hue(a.company)}">${esc((a.company||"?")[0].toUpperCase())}</div>
+<div class="grow"><h3>${esc(a.company)}</h3><p>${esc(a.role)}</p></div><span class="chip">${esc(a.status)}</span></div>
+<div class="tags"><span class="tag">${esc(mode(a))}</span>${a.applied?`<span class="tag">${esc(fmt(a.applied))}</span>`:""}
+${a.oa?`<span class="tag ${hot?"hot":""}">Test ${esc(fmt(a.oa))}</span>`:""}
+${n?`<span class="dots" title="${d} of ${n} rounds cleared">${Array.from({length:Math.min(n,12)},(_,i)=>`<i class="${i<d?"on":""}"></i>`).join("")}</span>`:""}</div></button>`;
+}
+
+function home(){
+  const c=s=>apps.filter(a=>a.status===s).length,wk=apps.filter(a=>a.applied&&Date.now()-new Date(a.applied)<7*864e5).length;
+  const now=Date.now(),up=apps.filter(a=>a.oa&&new Date(a.oa)>now).sort((a,b)=>a.oa.localeCompare(b.oa))[0];
+  let nx=`<div class="card muted">No upcoming assessments. Add a test date to an application and it will show here.</div>`;
+  if(up){const d=new Date(up.oa),days=Math.ceil((d-now)/864e5);
+    nx=`<button class="card row next" data-id="${up.id}"><div class="d"><b>${d.getDate()}</b><span>${d.toLocaleString(undefined,{month:"short"})}</span></div><div class="grow"><h3>${esc(up.company)}</h3><p>${esc(up.role)}</p><p>${days<=0?"Today":days===1?"Tomorrow":"In "+days+" days"}, ${d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})}</p></div></button>`}
+  const rec=[...apps].sort(byApplied).slice(0,3).map(card).join("");
+  return `<div class="hdr"><div><h1>Job hunt</h1><p>Your applications at a glance</p></div><button class="btn" data-backup>Backup</button></div>
+<div class="hero"><div class="big">${apps.length}</div><div class="lbl">applications, ${wk} in the last 7 days</div>
+<div class="pipe">${ST.map(s=>c(s[0])?`<i style="--c:#fff;opacity:${s[0]==="Rejected"?.35:s[0]==="Applied"?.5:1};flex:${c(s[0])}" title="${s[0]}"></i>`:"").join("")}</div>
+<div class="legend">${ST.map(s=>`<div><b>${c(s[0])}</b><span>${s[0]}</span></div>`).join("")}</div></div>
+<div class="sec"><h2>Next assessment</h2></div>${nx}
+<div class="sec"><h2>Recently applied</h2>${apps.length>3?`<button data-tab="apps">See all</button>`:""}</div>${rec||`<div class="empty"><b>Nothing here yet</b>Tap the + button to log your first application.</div>`}`;
+}
+
+function list(){
+  const rows=apps.filter(a=>(!fs||a.status===fs)&&(!fm||a.mode===fm)&&(!q||[a.company,a.role,a.jd,a.notes].join(" ").toLowerCase().includes(q))).sort(byApplied);
+  return `<div class="hdr"><div><h1>Applications</h1><p>${apps.length} logged</p></div></div>
+<div class="search"><input id="q" type="search" placeholder="Search company, role or JD" value="${esc(q)}" aria-label="Search"><select id="fm" aria-label="Filter by mode"><option value="">All modes</option>${MODES.map(m=>`<option ${m===fm?"selected":""}>${m}</option>`).join("")}</select></div>
+<div class="chips">${[["","All"],...ST.map(s=>[s[0],s[0]])].map(s=>`<button data-fs="${s[0]}" class="${fs===s[0]?"on":""}">${s[1]}</button>`).join("")}</div>
+${rows.map(card).join("")||`<div class="empty"><b>${apps.length?"No matches":"No applications yet"}</b>${apps.length?"Try a different search or filter.":"Tap the + button to add one."}</div>`}`;
+}
+
+function soon(){
+  const now=Date.now(),w=apps.filter(a=>a.oa).sort((a,b)=>a.oa.localeCompare(b.oa));
+  const up=w.filter(a=>new Date(a.oa)>=now),past=w.filter(a=>new Date(a.oa)<now).reverse();
+  return `<div class="hdr"><div><h1>Assessments</h1><p>Online tests by date</p></div></div>
+<div class="sec"><h2>Upcoming</h2></div>${up.map(card).join("")||`<div class="empty"><b>Nothing scheduled</b>Add an assessment date to an application.</div>`}
+${past.length?`<div class="sec"><h2>Past</h2></div>${past.map(card).join("")}`:""}`;
+}
+
+function render(){
+  $("app").innerHTML=tab==="home"?home():tab==="apps"?list():soon();
+  document.querySelectorAll("nav .t").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+}
+
+function detail(a){
+  const rl=url(a.resumeLink),jl=url(a.jdLink),n=a.rounds;
+  $("det").innerHTML=`<div class="grab"></div><div class="row"><div class="av" style="--c:${hue(a.company)}">${esc((a.company||"?")[0].toUpperCase())}</div><div class="grow"><h2 style="margin:0">${esc(a.company)}</h2><p class="muted">${esc(a.role)}</p></div><span class="chip" style="--c:var(${cv(a.status)})">${esc(a.status)}</span></div>
+<dl class="kv"><dt>Applied</dt><dd>${esc(fmtY(a.applied)||"Not set")}</dd><dt>Applied via</dt><dd>${esc(mode(a))}</dd>
+${a.oa?`<dt>Assessment</dt><dd>${esc(fmtY(a.oa))}</dd>`:""}${n!==""&&n!=null?`<dt>Rounds</dt><dd>${esc(a.done||0)} of ${esc(n)} cleared</dd>`:""}
+<dt>Resume</dt><dd>${esc(a.resume||"Not recorded")}${rl?` (<a href="${esc(rl)}" target="_blank" rel="noopener">open</a>)`:""}</dd>
+${jl?`<dt>Job posting</dt><dd><a href="${esc(jl)}" target="_blank" rel="noopener">Open link</a></dd>`:""}</dl>
+${a.jd?`<h3 class="s">Job description</h3><pre>${esc(a.jd)}</pre>`:""}${a.notes?`<h3 class="s">Notes</h3><pre>${esc(a.notes)}</pre>`:""}
+<div class="acts"><button class="btn" data-edit="${a.id}">Edit</button><button class="btn d" data-del="${a.id}">Delete</button></div>
+<button class="btn" style="width:100%;margin-top:10px" id="closeDet">Close</button>`;
+  $("detDlg").showModal();
+}
+
+function openForm(a){
+  editing=a?a.id:null;$("ft").textContent=a?"Edit application":"Add application";
+  const v=a||{status:"Applied",mode:"LinkedIn",applied:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+  F.forEach(k=>$(k).value=v[k]??"");$("resumeFile").value="";$("otherWrap").hidden=$("mode").value!=="Other";
+  $("formDlg").showModal();
+}
+
+$("add").onclick=()=>openForm();
+$("cancel").onclick=()=>$("formDlg").close();
+$("mode").onchange=()=>$("otherWrap").hidden=$("mode").value!=="Other";
+$("resumeFile").onchange=e=>{const f=e.target.files[0];if(f)$("resume").value=f.name};
+$("f").onsubmit=()=>{
+  const o={id:editing||Date.now().toString(36)};F.forEach(k=>o[k]=$(k).value.trim());
+  apps=editing?apps.map(a=>a.id===editing?o:a):[o,...apps];persist();render();
+};
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab],[data-id],[data-fs],[data-edit],[data-del],#closeDet");if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0)}
+  else if(t.dataset.fs!==undefined){fs=t.dataset.fs;render()}
+  else if(t.dataset.edit){$("detDlg").close();openForm(apps.find(a=>a.id===t.dataset.edit))}
+  else if(t.dataset.del){const a=apps.find(x=>x.id===t.dataset.del);if(confirm(`Delete the ${a.company} application?`)){apps=apps.filter(x=>x!==a);persist();$("detDlg").close();render()}}
+  else if(t.id==="closeDet")$("detDlg").close();
+  else if(t.dataset.id)detail(apps.find(a=>a.id===t.dataset.id));
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value.toLowerCase();const p=e.target.selectionStart;render();const i=$("q");i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener("change",e=>{if(e.target.id==="fm"){fm=e.target.value;render()}});
+
+let dlApi=null;
+try{if(window.claude&&claude.use)claude.use("downloads").then(d=>{dlApi=d;$("dl").hidden=!d}).catch(()=>{})}catch(e){}
+const bkJson=()=>JSON.stringify({app:"jobtracker",version:1,exported:new Date().toISOString(),apps},null,2);
+const bkMsg=(t,ok)=>{const m=$("bkMsg");m.textContent=t;m.style.color=ok?"var(--offer)":"var(--rejected)"};
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-backup]")){$("impTxt").value="";$("impFile").value="";bkMsg("",1);$("bkDlg").showModal()}
+  else if(e.target.id==="bkClose")$("bkDlg").close();
+});
+$("dl").onclick=async()=>{
+  if(!apps.length)return bkMsg("There are no applications to back up yet.",0);
+  try{await dlApi.save({filename:`job-applications-${new Date().toISOString().slice(0,10)}.json`,data:bkJson()});bkMsg("Backup saved.",1)}
+  catch(err){bkMsg(err&&err.code==="declined"?"Download cancelled.":"Could not save the file. Use Copy backup text instead.",0)}
+};
+$("cp").onclick=async()=>{
+  if(!apps.length)return bkMsg("There are no applications to back up yet.",0);
+  try{await navigator.clipboard.writeText(bkJson());bkMsg("Backup copied. Paste it into WhatsApp, Notes or an email to keep it.",1)}
+  catch(err){$("impTxt").value=bkJson();$("impTxt").select();bkMsg("Copying is blocked here. The backup text is in the box below: select all and copy it.",0)}
+};
+$("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("impTxt").value=r.result};r.readAsText(f)};
+$("imp").onclick=()=>{
+  let data;
+  try{data=JSON.parse($("impTxt").value.trim())}catch(err){return bkMsg("That does not look like a backup. Choose the file or paste the full backup text.",0)}
+  const list=Array.isArray(data)?data:data&&data.apps;
+  if(!Array.isArray(list))return bkMsg("No applications found in this backup.",0);
+  let add=0,upd=0;
+  list.forEach(x=>{
+    if(!x||typeof x!=="object"||!x.company)return;
+    const o={id:String(x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6))};
+    F.forEach(k=>o[k]=x[k]==null?"":String(x[k]));
+    if(!ST.some(s=>s[0]===o.status))o.status="Applied";
+    if(!MODES.includes(o.mode))o.mode="Other";
+    const i=apps.findIndex(a=>a.id===o.id);
+    if(i>=0){apps[i]=o;upd++}else{apps.push(o);add++}
+  });
+  persist();render();
+  bkMsg(`Restored: ${add} added, ${upd} updated.`,1);
+};
+render();
+</script>
+</body>
+</html>
